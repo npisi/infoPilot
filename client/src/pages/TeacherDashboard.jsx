@@ -1,0 +1,195 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import UploadNoticeCard from "../components/UploadNoticeCard";
+
+const TeacherDashboard = () => {
+    const navigate = useNavigate();
+    const [activeTab, setActiveTab] = useState("overview");
+    const [notices, setNotices] = useState([]);
+
+    useEffect(() => {
+        const fetchNotices = async () => {
+            try {
+                const res = await axios.get(`${import.meta.env.VITE_BASE_URL}/notices`, {
+                    withCredentials: true,
+                });
+                if (Array.isArray(res.data?.notices)) {
+                    setNotices(res.data.notices);
+                }
+            } catch {
+                // ignore if unauthenticated or offline
+            }
+        };
+        fetchNotices();
+    }, []);
+
+    const handleLogout = async () => {
+        try {
+            await axios.post(
+                `${import.meta.env.VITE_BASE_URL}/auth/logout`,
+                {},
+                { withCredentials: true }
+            );
+        } catch {
+            // redirect even if cookie already expired
+        } finally {
+            navigate("/login");
+        }
+    };
+
+    const navItems = [
+        { id: "overview", label: "Overview" },
+        { id: "upload", label: "Upload Notice" },
+        { id: "pending", label: "Pending Reviews" },
+        { id: "published", label: "Published Notices" },
+    ];
+
+    const stats = [
+        { label: "Total Uploaded", value: notices.length, color: "text-white" },
+        {
+            label: "Pending Review",
+            value: notices.filter((n) => n.status === "pending review").length,
+            color: "text-amber-400",
+        },
+        {
+            label: "Published Notices",
+            value: notices.filter((n) => n.status === "published").length,
+            color: "text-emerald-400",
+        },
+        {
+            label: "Upcoming Events",
+            value: notices.filter(
+                (n) => n.extractedDetails?.documentType === "event" || n.category === "Event"
+            ).length,
+            color: "text-blue-400",
+        },
+    ];
+
+    const visibleNotices =
+        activeTab === "pending"
+            ? notices.filter((n) => n.status === "pending review")
+            : activeTab === "published"
+                ? notices.filter((n) => n.status === "published")
+                : notices;
+
+    return (
+        <div className="flex min-h-screen bg-slate-950 font-sans text-slate-300">
+            {/* Left Sidebar */}
+            <aside className="hidden w-64 flex-col border-r border-slate-800 bg-slate-900/50 p-4 md:flex">
+                <Link to="/" className="mb-8 flex items-center gap-3 px-2">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-lg font-bold text-white shadow-lg shadow-blue-900/50">
+                        ✦
+                    </div>
+                    <span className="text-xl font-bold text-white">
+                        Info<span className="text-blue-500">Pilot</span>
+                    </span>
+                </Link>
+
+                <nav className="space-y-1.5">
+                    {navItems.map((item) => (
+                        <button
+                            key={item.id}
+                            onClick={() => setActiveTab(item.id)}
+                            className={`w-full rounded-lg px-4 py-2.5 text-left text-sm font-medium transition cursor-pointer ${activeTab === item.id
+                                    ? "bg-blue-600 text-white shadow-md shadow-blue-900/50"
+                                    : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                                }`}
+                        >
+                            {item.label}
+                        </button>
+                    ))}
+                </nav>
+            </aside>
+
+            {/* Main Area */}
+            <div className="flex flex-1 flex-col">
+                {/* Top Bar */}
+                <header className="flex h-16 items-center justify-between border-b border-slate-800 bg-slate-950/80 px-6 backdrop-blur-xl">
+                    <h1 className="text-lg font-bold text-white">Teacher Dashboard</h1>
+                    <div className="flex items-center gap-4">
+                        <span className="text-sm text-slate-400">Prof. John Doe</span>
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+                        >
+                            Logout
+                        </button>
+                    </div>
+                </header>
+
+                {/* Workspace Content */}
+                <main className="mx-auto w-full max-w-6xl space-y-6 p-6">
+                    {activeTab === "overview" && (
+                        <>
+                            {/* Stat Cards */}
+                            <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                                {stats.map((stat) => (
+                                    <div
+                                        key={stat.label}
+                                        className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5"
+                                    >
+                                        <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                                            {stat.label}
+                                        </p>
+                                        <p className={`mt-2 text-3xl font-bold ${stat.color}`}>
+                                            {stat.value}
+                                        </p>
+                                    </div>
+                                ))}
+                            </section>
+                            <UploadNoticeCard />
+                        </>
+                    )}
+
+                    {activeTab === "upload" && <UploadNoticeCard />}
+
+                    {(activeTab === "overview" || activeTab === "pending" || activeTab === "published") && (
+                        <section className="rounded-2xl border border-slate-800 bg-slate-900/50 p-6">
+                            <h2 className="text-lg font-bold text-white">
+                                {activeTab === "pending"
+                                    ? "Pending Reviews"
+                                    : activeTab === "published"
+                                        ? "Published Notices"
+                                        : "Recent Notices"}
+                            </h2>
+
+                            {visibleNotices.length === 0 ? (
+                                <p className="mt-2 text-sm text-slate-400">
+                                    No notices found in this section yet.
+                                </p>
+                            ) : (
+                                <div className="mt-4 divide-y divide-slate-800">
+                                    {visibleNotices.map((notice) => (
+                                        <div
+                                            key={notice._id}
+                                            className="flex flex-wrap items-center justify-between gap-3 py-3"
+                                        >
+                                            <div>
+                                                <p className="text-sm font-semibold text-white">
+                                                    {notice.title}
+                                                </p>
+                                                <p className="text-xs text-slate-400">
+                                                    {notice.category} • {notice.status}
+                                                </p>
+                                            </div>
+                                            <Link
+                                                to={`/teacher/analyze/${notice._id}`}
+                                                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-blue-400 transition hover:border-blue-500 hover:text-white"
+                                            >
+                                                Review & Edit
+                                            </Link>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+                    )}
+                </main>
+            </div>
+        </div>
+    );
+};
+
+export default TeacherDashboard;

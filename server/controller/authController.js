@@ -9,7 +9,26 @@ const signup = async (req, res) => {
     try {
         const { fullName, emailId, password, collegeId, department } = req.body;
 
+        if (!fullName || !fullName.trim() || !emailId || !emailId.trim() || !password) {
+            return res.status(400).json({
+                message: "Full name, email, and password are required."
+            });
+        }
+
+        if (password.length < 6) {
+            return res.status(400).json({
+                message: "Password must be at least 6 characters long."
+            });
+        }
+
         const normalizedEmail = emailId.trim().toLowerCase();
+
+        const existingUser = await User.findOne({ emailId: normalizedEmail });
+        if (existingUser) {
+            return res.status(409).json({
+                message: "An account with this email already exists."
+            });
+        }
 
         // Check whether email belongs to faculty
         const faculty = await FacultyEmail.findOne({
@@ -24,11 +43,11 @@ const signup = async (req, res) => {
 
         // Create user
         const user = new User({
-            fullName,
+            fullName: fullName.trim(),
             emailId: normalizedEmail,
             password: hashedPass,
-            collegeId,
-            department,
+            collegeId: collegeId?.trim(),
+            department: department?.trim(),
             role
         });
 

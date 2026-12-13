@@ -7,7 +7,43 @@ import CompleteProfileModal from "../components/CompleteProfileModal";
 const Register = () => {
     const navigate = useNavigate();
     const [googleUser, setGoogleUser] = useState(null);
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [fullName, setFullName] = useState("");
+    const [collegeId, setCollegeId] = useState("");
+    const [department, setDepartment] = useState("");
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+
     const [showProfileModal, setShowProfileModal] = useState(false);
+
+    const handleRegister = async (e) => {
+        e.preventDefault();
+        setError("");
+
+        try {
+            setLoading(true);
+            const res = await axios.post(`${import.meta.env.VITE_BASE_URL}/auth/signup`, {
+                fullName,
+                emailId: email,
+                password,
+                collegeId,
+                department
+            },
+                {
+                    withCredentials: true
+                })
+            if (res.status === 201 || res.status === 200) {
+                navigate("/login");
+            }
+        } catch (err) {
+            const msg = err.response?.data?.message || "Registration failed. Please try again.";
+            setError(msg);
+            console.error("Registration Failed", msg);
+        } finally {
+            setLoading(false);
+        }
+    }
 
     const handleGoogleLogin = useGoogleLogin({
         onSuccess: async (response) => {
@@ -44,12 +80,21 @@ const Register = () => {
                     <p className="mt-2 text-sm text-slate-400">Join InfoPilot to manage your academic schedule</p>
                 </div>
 
-                <form className="space-y-4">
+                {error && (
+                    <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-400">
+                        {error}
+                    </div>
+                )}
+
+                <form onSubmit={handleRegister} className="space-y-4">
                     <div>
                         <label className="mb-1 block text-sm font-medium text-slate-300">Full Name</label>
                         <input
                             type="text"
+                            value={fullName}
+                            onChange={(e) => setFullName(e.target.value)}
                             placeholder="John Doe"
+                            required
                             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />
                     </div>
@@ -58,7 +103,10 @@ const Register = () => {
                         <label className="mb-1 block text-sm font-medium text-slate-300">Email Address</label>
                         <input
                             type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
                             placeholder="you@college.edu"
+                            required
                             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />
                     </div>
@@ -67,7 +115,11 @@ const Register = () => {
                         <label className="mb-1 block text-sm font-medium text-slate-300">Password</label>
                         <input
                             type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
                             placeholder="••••••••"
+                            minLength={6}
+                            required
                             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />
                     </div>
@@ -76,6 +128,8 @@ const Register = () => {
                         <div>
                             <label className="mb-1 block text-sm font-medium text-slate-300">College ID</label>
                             <input
+                                value={collegeId}
+                                onChange={(e) => setCollegeId(e.target.value)}
                                 type="text"
                                 placeholder="Roll No."
                                 className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -84,7 +138,11 @@ const Register = () => {
 
                         <div>
                             <label className="mb-1 block text-sm font-medium text-slate-300">Department</label>
-                            <select className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                            <select
+                                value={department}
+                                onChange={(e) => setDepartment(e.target.value)}
+                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            >
                                 <option value="">Select...</option>
                                 <option value="MCA">MCA</option>
                                 <option value="MBA">MBA</option>
@@ -92,8 +150,12 @@ const Register = () => {
                         </div>
                     </div>
 
-                    <button className="mt-2 w-full rounded-lg bg-blue-600 py-3 text-sm font-semibold text-white shadow-md shadow-blue-900/50 transition hover:bg-blue-500">
-                        Create Account
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="mt-2 w-full rounded-lg bg-blue-600 py-3 text-sm font-semibold text-white shadow-md shadow-blue-900/50 transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                    >
+                        {loading ? "Creating Account..." : "Create Account"}
                     </button>
                 </form>
 

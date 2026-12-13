@@ -23,9 +23,11 @@ const Login = () => {
                 if (res.data?.needsProfileCompletion) {
                     setGoogleUser(res.data.user)
                     setShowProfileModal(true)
-                } else {
-                    navigate("/")
-                }
+                } else if (res.data?.user?.role === "teacher") {
+                        navigate("/teacher/dashboard")
+                    } else {
+                        navigate("/student/dashboard")
+                    }
             } catch (err) {
                 console.error("Login Failed", err.response?.data?.message || err.message)
             }
@@ -55,6 +57,8 @@ const Login = () => {
                     <div>
                         <label className="mb-1 block text-sm font-medium text-slate-300">Email Address</label>
                         <input
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
                             type="email"
                             placeholder="you@college.edu"
                             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2.5 text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -64,6 +68,8 @@ const Login = () => {
                     <div>
                         <label className="mb-1 block text-sm font-medium text-slate-300">Password</label>
                         <input
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
                             type="password"
                             placeholder="••••••••"
                             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2.5 text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
