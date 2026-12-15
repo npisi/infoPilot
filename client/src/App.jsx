@@ -11,9 +11,11 @@ function App() {
     return (
         <BrowserRouter>
             <Routes>
+                {/* Public Routes */}
                 <Route path='/' element={<Landing />} />
                 <Route path='/login' element={<Login />} />
                 <Route path='/register' element={<Register />} />
+                {/* Faculty & Admin Routes */}
                 <Route
                     path='/teacher/dashboard'
                     element={
@@ -30,6 +32,7 @@ function App() {
                         </ProtectedRoute>
                     }
                 />
+                {/* Student Route */}
                 <Route
                     path='/student/dashboard'
                     element={

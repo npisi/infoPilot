@@ -2,9 +2,9 @@ const fs = require("fs");
 const path = require("path");
 const mongoose = require("mongoose");
 const PersonalDoc = require("../model/personalDocSchema");
-const { extractDocumentContent, extractTextFromFile } = require("../utils/textExtractor");
-const { parseAcademicText } = require("../utils/infoParser");
+const { processDocumentFile } = require("../utils/documentPipeline");
 
+// 1. Upload & Extract Personal Document
 const uploadPersonalDoc = async (req, res) => {
   try {
     if (!req.file) {
@@ -14,50 +14,7 @@ const uploadPersonalDoc = async (req, res) => {
       });
     }
 
-    const hasCloudVisionKey = Boolean(
-      process.env.OPENROUTER_API_KEY?.trim() || process.env.GEMINI_API_KEY?.trim()
-    );
-
-    let rawText = "";
-    let parsed;
-
-    if (req.file.mimetype.startsWith("image/") && hasCloudVisionKey) {
-      parsed = await parseAcademicText("", {
-        filePath: req.file.path,
-        mimeType: req.file.mimetype,
-      });
-
-      if (parsed.usedFallback === true) {
-        const fallbackText = await extractTextFromFile(req.file.path, req.file.mimetype);
-        rawText = fallbackText;
-        parsed.cleanedText = fallbackText;
-        if (parsed.extractedDetails && !parsed.extractedDetails.instructions) {
-          parsed.extractedDetails.instructions = fallbackText.trim().slice(0, 500);
-        }
-      }
-    } else {
-      const {
-        text,
-        confidence,
-        isScannedPdf,
-      } = await extractDocumentContent(req.file.path, req.file.mimetype);
-
-      rawText = text;
-
-      if (confidence !== null) {
-        console.log(`Personal OCR Confidence (${req.file.originalname}): ${confidence.toFixed(2)}%`);
-      }
-      if (isScannedPdf) {
-        console.log(`Personal Scanned PDF detected (${req.file.originalname}): no selectable text layer.`);
-      }
-
-      parsed = await parseAcademicText(rawText, {
-        filePath: req.file.path,
-        mimeType: req.file.mimetype,
-        confidence,
-        isScannedPdf,
-      });
-    }
+    const { extractedText, extractedDetails } = await processDocumentFile(req.file, "Personal");
 
     const doc = await PersonalDoc.create({
       userId: req.user._id,
@@ -65,8 +22,8 @@ const uploadPersonalDoc = async (req, res) => {
       originalFileName: req.file.originalname,
       filePath: req.file.path,
       category: req.body.category || "Personal",
-      extractedText: (parsed.cleanedText || rawText).trim(),
-      extractedDetails: parsed.extractedDetails,
+      extractedText,
+      extractedDetails,
       reminderEnabled:
         req.body.reminderEnabled !== undefined
           ? req.body.reminderEnabled === "true" || req.body.reminderEnabled === true
@@ -87,16 +44,11 @@ const uploadPersonalDoc = async (req, res) => {
   }
 };
 
+// 2. List Student's Personal Documents
 const getPersonalDocs = async (req, res) => {
   try {
-    const docs = await PersonalDoc.find({ userId: req.user._id }).sort({
-      createdAt: -1,
-    });
-
-    return res.status(200).json({
-      success: true,
-      docs,
-    });
+    const docs = await PersonalDoc.find({ userId: req.user._id }).sort({ createdAt: -1 });
+    return res.status(200).json({ success: true, docs });
   } catch (error) {
     console.error("Get Personal Docs Error:", error.message);
     return res.status(500).json({
@@ -106,14 +58,40 @@ const getPersonalDocs = async (req, res) => {
   }
 };
 
+// 3. Stream Original Personal File
+const getPersonalDocFile = async (req, res) => {
+  try {
+    const docId = req.params.id;
+    if (!mongoose.Types.ObjectId.isValid(docId)) {
+      return res.status(400).json({ success: false, message: "Invalid document ID." });
+    }
+
+    const doc = await PersonalDoc.findOne({ _id: docId, userId: req.user._id });
+    if (!doc) {
+      return res.status(404).json({ success: false, message: "Personal document not found." });
+    }
+
+    const resolvedPath = path.resolve(doc.filePath);
+    if (!fs.existsSync(resolvedPath)) {
+      return res.status(404).json({ success: false, message: "Original file not found on server." });
+    }
+
+    return res.sendFile(resolvedPath);
+  } catch (error) {
+    console.error("Get Personal File Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Server error while streaming file.",
+    });
+  }
+};
+
+// 4. Update Personal Document (e.g. Reminder Toggle)
 const updatePersonalDoc = async (req, res) => {
   try {
     const docId = req.params.id;
     if (!mongoose.Types.ObjectId.isValid(docId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid document ID.",
-      });
+      return res.status(400).json({ success: false, message: "Invalid document ID." });
     }
 
     const { title, category, reminderEnabled, extractedDetails } = req.body;
@@ -128,12 +106,8 @@ const updatePersonalDoc = async (req, res) => {
       updateData,
       { new: true, runValidators: true }
     );
-
     if (!updatedDoc) {
-      return res.status(404).json({
-        success: false,
-        message: "Personal document not found.",
-      });
+      return res.status(404).json({ success: false, message: "Personal document not found." });
     }
 
     return res.status(200).json({
@@ -150,36 +124,24 @@ const updatePersonalDoc = async (req, res) => {
   }
 };
 
+// 5. Delete Personal Document & File
 const deletePersonalDoc = async (req, res) => {
   try {
     const docId = req.params.id;
     if (!mongoose.Types.ObjectId.isValid(docId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid document ID.",
-      });
+      return res.status(400).json({ success: false, message: "Invalid document ID." });
     }
 
-    const deletedDoc = await PersonalDoc.findOneAndDelete({
-      _id: docId,
-      userId: req.user._id,
-    });
-
+    const deletedDoc = await PersonalDoc.findOneAndDelete({ _id: docId, userId: req.user._id });
     if (!deletedDoc) {
-      return res.status(404).json({
-        success: false,
-        message: "Personal document not found.",
-      });
+      return res.status(404).json({ success: false, message: "Personal document not found." });
     }
 
     if (deletedDoc.filePath && fs.existsSync(deletedDoc.filePath)) {
       fs.promises.unlink(deletedDoc.filePath).catch(() => {});
     }
 
-    return res.status(200).json({
-      success: true,
-      message: "Personal document deleted.",
-    });
+    return res.status(200).json({ success: true, message: "Personal document deleted." });
   } catch (error) {
     console.error("Delete Personal Doc Error:", error.message);
     return res.status(500).json({
@@ -189,50 +151,10 @@ const deletePersonalDoc = async (req, res) => {
   }
 };
 
-const getPersonalDocFile = async (req, res) => {
-  try {
-    const docId = req.params.id;
-    if (!mongoose.Types.ObjectId.isValid(docId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid document ID.",
-      });
-    }
-
-    const doc = await PersonalDoc.findOne({
-      _id: docId,
-      userId: req.user._id,
-    });
-
-    if (!doc) {
-      return res.status(404).json({
-        success: false,
-        message: "Personal document not found.",
-      });
-    }
-
-    const resolvedPath = path.resolve(doc.filePath);
-    if (!fs.existsSync(resolvedPath)) {
-      return res.status(404).json({
-        success: false,
-        message: "Original file not found on server.",
-      });
-    }
-
-    return res.sendFile(resolvedPath);
-  } catch (error) {
-    console.error("Get Personal File Error:", error.message);
-    return res.status(500).json({
-      success: false,
-      message: error.message || "Server error while streaming file.",
-    });
-  }
-};
-
 module.exports = {
   uploadPersonalDoc,
   getPersonalDocs,
+  getPersonalDocFile,
   updatePersonalDoc,
   deletePersonalDoc,
-  getPersonalDocFile,
 };

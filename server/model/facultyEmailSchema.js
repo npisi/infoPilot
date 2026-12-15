@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 
+// Allowlist for Faculty Email Auto-Role Detection
 const facultyEmailSchema = new mongoose.Schema({
     emailId: {
         type: String,
@@ -9,11 +10,5 @@ const facultyEmailSchema = new mongoose.Schema({
         trim: true
     }
 }, { timestamps: true });
-
-module.exports = mongoose.model(
-    "FacultyEmail",
-    facultyEmailSchema,
-    "facultyemails"
-);
 
 module.exports = mongoose.model("FacultyEmail", facultyEmailSchema, "facultyemails");

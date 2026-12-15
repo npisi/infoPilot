@@ -3,6 +3,7 @@ import axios from "axios";
 
 const DEPARTMENTS = ["MCA", "MBA"];
 
+// Post-OAuth Profile Completion Modal
 const CompleteProfileModal = ({ isOpen, user, onComplete, onClose }) => {
     const [collegeId, setCollegeId] = useState(user?.collegeId || "");
     const [department, setDepartment] = useState(user?.department || "");
@@ -14,6 +15,7 @@ const CompleteProfileModal = ({ isOpen, user, onComplete, onClose }) => {
 
     if (!isOpen || !user) return null;
 
+    // Save Remaining Academic Details & Password
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");

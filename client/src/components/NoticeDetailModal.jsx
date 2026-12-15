@@ -5,6 +5,7 @@ import {
 } from "../utils/noticeHelpers";
 import AddToCalendarButton from "./AddToCalendarButton";
 
+// Read-Only Notice & Schedule Detail Modal
 const NoticeDetailModal = ({ item, onClose }) => {
     if (!item) return null;
 
@@ -66,16 +67,16 @@ const NoticeDetailModal = ({ item, onClose }) => {
                             Open Venue in Google Maps
                         </a>
                     )}
-                    {item.isPersonal && (
-                        <a
-                            href={`${import.meta.env.VITE_BASE_URL}/personal-docs/${item._id}/file`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800"
-                        >
-                            View Original File
-                        </a>
-                    )}
+                    <a
+                        href={`${import.meta.env.VITE_BASE_URL}/${
+                            item.isPersonal ? "personal-docs" : "notices"
+                        }/${item._id}/file`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+                    >
+                        View Original File
+                    </a>
                 </div>
 
                 {d.timetable?.length > 0 && (

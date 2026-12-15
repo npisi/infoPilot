@@ -12,6 +12,7 @@ const DOC_TYPES = [
 
 const CATEGORIES = ["General", "Exam Timetable", "Assignment", "Event"];
 
+// Format Date for HTML <input type="date">
 const toDateInputValue = (val) => {
   if (!val) return "";
   const d = new Date(val);
@@ -22,6 +23,7 @@ const toDateInputValue = (val) => {
   return `${yyyy}-${mm}-${dd}`;
 };
 
+// Faculty Review, Edit & Publish Workspace
 const DocumentAnalysis = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -46,6 +48,7 @@ const DocumentAnalysis = () => {
   const [instructions, setInstructions] = useState("");
   const [timetable, setTimetable] = useState([]);
 
+  // Load Notice Details for Review
   useEffect(() => {
     const fetchNotice = async () => {
       try {
@@ -97,6 +100,7 @@ const DocumentAnalysis = () => {
     if (id) fetchNotice();
   }, [id]);
 
+  // Timetable Row Handlers
   const handleRowChange = (index, field, value) => {
     setTimetable((prev) =>
       prev.map((row, i) => (i === index ? { ...row, [field]: value } : row))
@@ -114,6 +118,7 @@ const DocumentAnalysis = () => {
     setTimetable((prev) => prev.filter((_, i) => i !== index));
   };
 
+  // Save Draft or Publish Official Notice
   const handleSave = async (nextStatus) => {
     setAlert(null);
     const payload = {
@@ -256,10 +261,22 @@ const DocumentAnalysis = () => {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left: Raw OCR / Extracted Text */}
           <section className="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 backdrop-blur-xl lg:col-span-5">
-            <h2 className="text-base font-bold text-white">Raw Extracted Text</h2>
-            <p className="mt-1 text-xs text-slate-400">
-              Cross-check or edit the raw OCR text extracted from the document.
-            </p>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-white">Raw Extracted Text</h2>
+                <p className="mt-1 text-xs text-slate-400">
+                  Cross-check or edit the raw OCR text extracted from the document.
+                </p>
+              </div>
+              <a
+                href={`${import.meta.env.VITE_BASE_URL}/notices/${id}/file`}
+                target="_blank"
+                rel="noreferrer"
+                className="shrink-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-blue-400 transition hover:border-blue-500 hover:text-white"
+              >
+                View Original
+              </a>
+            </div>
             <textarea
               value={extractedText}
               onChange={(e) => setExtractedText(e.target.value)}

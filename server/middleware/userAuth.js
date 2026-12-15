@@ -1,6 +1,7 @@
 const User = require("../model/userSchema");
 const jwt = require("jsonwebtoken");
 
+// Verify JWT Cookie & Attach User
 const verifyUserAuth = async (req, res, next) => {
   try {
     const token = req.cookies?.token;
@@ -23,6 +24,7 @@ const verifyUserAuth = async (req, res, next) => {
   }
 };
 
+// Role-Based Access Guard
 const authorizeRoles = (...allowedRoles) => {
   return (req, res, next) => {
     if (!req.user || !allowedRoles.includes(req.user.role)) {

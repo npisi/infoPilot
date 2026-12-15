@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
+// Official Notice Upload Card (Faculty)
 const UploadNoticeCard = ({ onUploadSuccess }) => {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
@@ -21,6 +22,7 @@ const UploadNoticeCard = ({ onUploadSuccess }) => {
     }
   };
 
+  // Submit Notice File for OCR & AI Extraction
   const handleUpload = async (e) => {
     e.preventDefault();
     setStatus(null);

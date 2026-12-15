@@ -65,6 +65,14 @@ const noticeSchema = Schema(
       enum: ["processing", "pending review", "published", "rejected"],
       default: "processing",
     },
+     publishEmailSent: {
+      type: Boolean,
+      default: false,
+    },
+    deadlineReminderSent: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true },
 );

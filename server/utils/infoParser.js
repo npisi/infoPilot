@@ -15,6 +15,7 @@ const GEMINI_MODELS = [
   "gemini-3.8-flash",
 ];
 
+// Compress Image for Multimodal Vision APIs
 const prepareVisionImageBase64 = async (filePath) => {
   const buffer = await sharp(filePath)
     .rotate()
@@ -24,6 +25,7 @@ const prepareVisionImageBase64 = async (filePath) => {
   return { base64: buffer.toString("base64"), mimeType: "image/jpeg" };
 };
 
+// Date Validation & UTC Normalization
 const sanitizeDate = (value) => {
   if (!value || typeof value !== "string") return null;
   const trimmed = value.trim();
@@ -46,6 +48,7 @@ const sanitizeDate = (value) => {
   return !isNaN(parsed.getTime()) ? parsed : null;
 };
 
+// Lightweight Fallback When Cloud AI Fails
 const buildFallbackResponse = (rawText) => ({
   usedFallback: true,
   cleanedText: rawText || "",
@@ -61,6 +64,7 @@ const buildFallbackResponse = (rawText) => ({
   },
 });
 
+// Normalize AI JSON Output to Notice Schema
 const normalizeParsedResult = (parsed, rawText) => {
   const documentType = ALLOWED_DOCUMENT_TYPES.includes(parsed?.documentType)
     ? parsed.documentType
@@ -95,6 +99,7 @@ const normalizeParsedResult = (parsed, rawText) => {
   };
 };
 
+// Shared Extraction Prompt
 const buildPrompt = (rawText, strictJsonKeys = false) => {
   const jsonInstruction = strictJsonKeys
     ? `\nReturn ONLY a valid JSON object (no markdown, no explanation) with these exact keys:
@@ -137,6 +142,7 @@ const stripCodeFences = (text) => {
     .trim();
 };
 
+// Secondary AI Tier: OpenRouter Vision/JSON
 const parseWithOpenRouter = async (rawText, options, apiKey) => {
   const content = [{ type: "text", text: buildPrompt(rawText, true) }];
 
@@ -184,6 +190,7 @@ const parseWithOpenRouter = async (rawText, options, apiKey) => {
   return normalizeParsedResult(parsed, rawText);
 };
 
+// Primary AI Tier: Direct Gemini Multi-Model Failover
 const parseWithGemini = async (rawText, options, apiKey) => {
   const { GoogleGenAI, Type } = require("@google/genai");
   const ai = new GoogleGenAI({ apiKey });
@@ -283,6 +290,7 @@ const parseWithGemini = async (rawText, options, apiKey) => {
   throw lastError || new Error("All Gemini models failed");
 };
 
+// Main Academic Text & Vision Parser
 const parseAcademicText = async (rawText, options = {}) => {
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();

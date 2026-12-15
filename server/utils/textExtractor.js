@@ -4,6 +4,7 @@ const mammoth = require("mammoth");
 const sharp = require("sharp");
 const fs = require("fs");
 
+// Normalize & Clean Extracted Text
 const cleanExtractedText = (raw) => {
   if (!raw || typeof raw !== "string") return "";
 
@@ -17,6 +18,7 @@ const cleanExtractedText = (raw) => {
     .join("\n");
 };
 
+// In-Memory Image Preprocessing for Tesseract OCR
 const preprocessImage = async (filePath) => {
   const inputBuffer = await fs.promises.readFile(filePath);
   let pipeline = sharp(inputBuffer);
@@ -29,6 +31,7 @@ const preprocessImage = async (filePath) => {
   return pipeline.grayscale().normalize().sharpen().png().toBuffer();
 };
 
+// Extract Text + Metadata (OCR Confidence & Scanned PDF Flag)
 const extractDocumentContent = async (filePath, mimeType) => {
   try {
     if (mimeType.startsWith("image/")) {
@@ -81,6 +84,7 @@ const extractDocumentContent = async (filePath, mimeType) => {
   }
 };
 
+// Text-Only Wrapper
 const extractTextFromFile = async (filePath, mimeType) => {
   const { text } = await extractDocumentContent(filePath, mimeType);
   return text;

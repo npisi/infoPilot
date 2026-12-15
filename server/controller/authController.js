@@ -5,6 +5,7 @@ const axios = require("axios");
 const FacultyEmail = require("../model/facultyEmailSchema");
 
 
+// 1. Manual Registration
 const signup = async (req, res) => {
     try {
         const { fullName, emailId, password, collegeId, department } = req.body;
@@ -73,6 +74,7 @@ const signup = async (req, res) => {
 };
 
 
+// 2. Email & Password Login
 const login = async (req, res) => {
   try {
     const { password, emailId } = req.body;
@@ -118,8 +120,7 @@ const login = async (req, res) => {
 
 
 
-//Google Client OAuth Login Controller
-
+// 3. Google OAuth Login
 const googleLogin = async (req, res) => {
   try {
     const { token } = req.body;
@@ -205,6 +206,7 @@ const googleLogin = async (req, res) => {
   }
 };
 
+// 4. Complete OAuth Profile (College ID, Department, Password)
 const completeProfile = async (req, res) => {
   try {
     const { password, collegeId, department } = req.body;
@@ -267,6 +269,7 @@ const completeProfile = async (req, res) => {
   }
 };
 
+// 5. Logout
 const logout = async (req, res) => {
   try {
     res.clearCookie("token", {

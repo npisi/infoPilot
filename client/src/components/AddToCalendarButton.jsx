@@ -5,6 +5,7 @@ import axios from "axios";
 const TOKEN_KEY = "gcal_access_token";
 const EXP_KEY = "gcal_access_exp";
 
+// Session Token Cache Helpers
 const getCachedToken = () => {
     const token = sessionStorage.getItem(TOKEN_KEY);
     const exp = Number(sessionStorage.getItem(EXP_KEY) || 0);
@@ -14,6 +15,7 @@ const getCachedToken = () => {
     return null;
 };
 
+// Direct Google Calendar Event Sync Button
 const AddToCalendarButton = ({ item, isPersonal = false, variant = "secondary" }) => {
     const [syncing, setSyncing] = useState(false);
     const [syncedCount, setSyncedCount] = useState(null);
@@ -51,6 +53,7 @@ const AddToCalendarButton = ({ item, isPersonal = false, variant = "secondary" }
         }
     };
 
+    // Google OAuth Consent Popup (Calendar Scope)
     const requestGoogleConsent = useGoogleLogin({
         scope: "https://www.googleapis.com/auth/calendar.events",
         onSuccess: (tokenResponse) => {

@@ -13,6 +13,7 @@ const Login = () => {
     const [googleUser, setGoogleUser] = useState(null)
     const [showProfileModal, setShowProfileModal] = useState(false)
 
+    // Role-Based Redirect Helper
     const redirectByRole = (user) => {
         if (user?.role === "faculty" || user?.role === "admin") {
             navigate("/teacher/dashboard")
@@ -21,6 +22,7 @@ const Login = () => {
         }
     }
 
+    // Manual Email & Password Login
     const handleLogin = async (e) => {
         e.preventDefault()
         setLoginError('')
@@ -42,6 +44,7 @@ const Login = () => {
         }
     }
 
+    // Google OAuth Login
     const handleGoogleLogin = useGoogleLogin({
         onSuccess: async (response) => {
             try {

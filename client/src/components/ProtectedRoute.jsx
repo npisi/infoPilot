@@ -1,5 +1,6 @@
 import { Navigate } from "react-router-dom";
 
+// Role-Based Route Wrapper
 const ProtectedRoute = ({ allowedRoles, children }) => {
     let user = null;
     try {

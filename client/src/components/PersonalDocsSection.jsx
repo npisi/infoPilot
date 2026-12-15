@@ -7,6 +7,7 @@ import {
 } from "../utils/noticeHelpers";
 import AddToCalendarButton from "./AddToCalendarButton";
 
+// Student Private Document Manager
 const PersonalDocsSection = ({
     docs,
     setDocs,
@@ -22,6 +23,7 @@ const PersonalDocsSection = ({
     const [uploading, setUploading] = useState(false);
     const [uploadStatus, setUploadStatus] = useState(null);
 
+    // Upload & Auto-Extract Personal Document
     const handleUpload = async (e) => {
         e.preventDefault();
         setUploadStatus(null);
@@ -71,6 +73,7 @@ const PersonalDocsSection = ({
         }
     };
 
+    // Toggle 24h Email Reminder
     const handleToggleReminder = async (doc) => {
         const nextVal = !doc.reminderEnabled;
         setDocs((prev) =>
@@ -89,6 +92,7 @@ const PersonalDocsSection = ({
         }
     };
 
+    // Delete Personal Document
     const handleDelete = async (id) => {
         try {
             await axios.delete(`${import.meta.env.VITE_BASE_URL}/personal-docs/${id}`, {

@@ -1,3 +1,4 @@
+// Date & Document Type Formatters
 export const formatDate = (val) => {
     if (!val) return "—";
     const d = new Date(val);
@@ -17,6 +18,7 @@ export const formatDocType = (type) => {
         .join(" ");
 };
 
+// Smart Venue Filter & Google Maps Link Builder
 const MAPS_URL_REGEX = /^https?:\/\/(?:www\.)?(?:google\.com\/maps|maps\.google\.com|goo\.gl\/maps|maps\.app\.goo\.gl)\S*/i;
 
 const INTERNAL_SEGMENT_REGEX =

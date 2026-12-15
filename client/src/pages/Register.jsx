@@ -17,6 +17,7 @@ const Register = () => {
 
     const [showProfileModal, setShowProfileModal] = useState(false);
 
+    // Manual Account Registration
     const handleRegister = async (e) => {
         e.preventDefault();
         setError("");
@@ -45,6 +46,7 @@ const Register = () => {
         }
     }
 
+    // Google OAuth Sign Up
     const handleGoogleLogin = useGoogleLogin({
         onSuccess: async (response) => {
             try {

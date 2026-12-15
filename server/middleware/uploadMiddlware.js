@@ -19,6 +19,7 @@ const storage = multer.diskStorage({
   }
 });
 
+// Allowed File Types (Images, PDF, Word)
 const fileFilter = (req, file, cb) => {
   const allowedMimeTypes = [
     'image/jpeg',
@@ -38,6 +39,7 @@ const fileFilter = (req, file, cb) => {
   }
 }
 
+// Multer Instance (10 MB Limit)
 const upload = multer({
   storage: storage,
   fileFilter: fileFilter,

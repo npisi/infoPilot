@@ -7,6 +7,7 @@ const TIMEZONE = "Asia/Kolkata";
 const GOOGLE_CALENDAR_EVENTS_URL =
   "https://www.googleapis.com/calendar/v3/calendars/primary/events";
 
+// Date & Time Formatting Helpers
 const toYyyyMmDd = (dateVal) => {
   const d = new Date(dateVal);
   if (isNaN(d.getTime())) return null;
@@ -57,6 +58,7 @@ const parseTimeRange = (rangeStr) => {
   return { start, end };
 };
 
+// Build Google Calendar Event Payload
 const buildCalendarEvent = ({ summary, dateVal, startStr, endStr, location, description }) => {
   const dateStr = toYyyyMmDd(dateVal);
   if (!dateStr) return null;
@@ -93,6 +95,7 @@ const buildCalendarEvent = ({ summary, dateVal, startStr, endStr, location, desc
   };
 };
 
+// Sync Notice or Personal Doc Events to Google Calendar
 const syncToGoogleCalendar = async (req, res) => {
   try {
     const { accessToken, itemId, source = "notice" } = req.body;
