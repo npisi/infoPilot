@@ -11,7 +11,7 @@ Turn unstructured college circulars, exam timetables, assignment PDFs, and Whats
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-Express_5-339933?style=flat-square&logo=node.js&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?style=flat-square&logo=mongodb&logoColor=white)
-![Gemini AI](https://img.shields.io/badge/AI-Gemini_%2B_OpenRouter-4285F4?style=flat-square&logo=google&logoColor=white)
+
 
 </div>
 
