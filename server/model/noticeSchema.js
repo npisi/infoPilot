@@ -56,6 +56,10 @@ const noticeSchema = Schema(
       type: String,
       default: "General",
     },
+    department: {
+      type: String,
+      default: "",
+    },
     status: {
       type: String,
       enum: ["processing", "pending review", "published", "rejected"],

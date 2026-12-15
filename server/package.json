@@ -12,6 +12,7 @@
     "start": "node server.js"
   },
   "dependencies": {
+    "@google/genai": "^3.9.0",
     "axios": "^1.21.1",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
@@ -23,8 +24,11 @@
     "mammoth": "^1.13.0",
     "mongoose": "^9.12.1",
     "multer": "^2.5.0",
+    "node-cron": "^4.6.0",
+    "nodemailer": "^10.6.7",
     "nodemon": "^3.1.11",
     "pdf-parse": "^1.1.1",
+    "sharp": "^0.35.6",
     "tesseract.js": "^7.0.0"
   }
 }

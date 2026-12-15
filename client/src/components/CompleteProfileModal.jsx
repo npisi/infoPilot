@@ -128,14 +128,14 @@ const CompleteProfileModal = ({ isOpen, user, onComplete, onClose }) => {
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
                             <label className="mb-1 block text-sm font-medium text-slate-300">
-                                {user.role === "teacher" ? "Faculty ID" : "College ID"}
+                                {user.role === "faculty" ? "Faculty ID" : "College ID"}
                             </label>
                             <input
                                 type="text"
                                 value={collegeId}
                                 onChange={(e) => setCollegeId(e.target.value)}
                                 placeholder={
-                                    user.role === "teacher" ? "FAC-204" : "Roll No."
+                                    user.role === "faculty" ? "FAC-204" : "Roll No."
                                 }
                                 required
                                 className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white placeholder-slate-500 transition focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"

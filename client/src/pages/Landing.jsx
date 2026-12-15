@@ -29,7 +29,7 @@ const Landing = () => {
               Student Login
             </Link>
             <Link to="/login" className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-900/50 transition hover:bg-blue-500">
-              Teacher Access
+              Faculty Access
             </Link>
           </div>
 
@@ -45,7 +45,7 @@ const Landing = () => {
               <a href="#how-it-works" onClick={() => setMenuOpen(false)} className="font-medium text-slate-300">How It Works</a>
               <hr className="border-slate-800" />
               <Link to="/login" className="rounded-lg border border-slate-800 bg-slate-900 py-3 text-center font-semibold text-slate-200">Student Login</Link>
-              <Link to="/login" className="rounded-lg bg-blue-600 py-3 text-center font-semibold text-white">Teacher Access</Link>
+              <Link to="/login" className="rounded-lg bg-blue-600 py-3 text-center font-semibold text-white">Faculty Access</Link>
             </div>
           </div>
         )}
@@ -72,7 +72,7 @@ const Landing = () => {
                   Student Portal
                 </Link>
                 <Link to="/login" className="flex items-center justify-center rounded-lg border border-slate-700 bg-slate-900 px-8 py-3.5 text-base font-semibold text-slate-200 transition hover:bg-slate-800">
-                  Teacher & Admin Access
+                  Faculty & Admin Access
                 </Link>
               </div>
             </div>
@@ -128,7 +128,7 @@ const Landing = () => {
             <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-8 shadow-sm transition hover:bg-slate-800/80">
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-blue-500/10 text-xl text-blue-500">👥</div>
               <h3 className="mb-2 text-lg font-bold text-white">Role-Based Portals</h3>
-              <p className="text-sm text-slate-400">Dedicated dashboards for students to track personal tasks and teachers to publish official notices.</p>
+              <p className="text-sm text-slate-400">Dedicated dashboards for students to track personal tasks and faculty to publish official notices.</p>
             </div>
             {/* Feature 3 */}
             <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-8 shadow-sm transition hover:bg-slate-800/80">
@@ -175,7 +175,7 @@ const Landing = () => {
             <div className="relative flex flex-col items-center text-center">
               <div className="z-10 flex h-12 w-12 items-center justify-center rounded-full bg-slate-800 text-xl font-bold text-white  outline-slate-950 border border-slate-700">3</div>
               <h4 className="mt-6 text-lg font-bold text-white">Verify</h4>
-              <p className="mt-2 text-sm text-slate-400">Teachers publish official notices, or students save personal details to their dashboard.</p>
+              <p className="mt-2 text-sm text-slate-400">Faculty publish official notices, or students save personal details to their dashboard.</p>
             </div>
 
             {/* Step 4 */}

@@ -36,7 +36,7 @@ const signup = async (req, res) => {
         });
 
         // Automatically assign role
-        const role = faculty ? "teacher" : "student";
+        const role = faculty ? "faculty" : "student";
 
         // Hash password
         const hashedPass = await bcrypt.hash(password, 11);
@@ -104,7 +104,12 @@ const login = async (req, res) => {
 
     res.status(200).json({
       message: "Login Successfull",
-      user: { id: user._id, email: user.emailId },
+      user: {
+        id: user._id,
+        name: user.fullName,
+        role: user.role,
+        department: user.department || "",
+      },
     });
   } catch (err) {
     res.send(err.message);
@@ -147,7 +152,7 @@ const googleLogin = async (req, res) => {
       emailId: normalizedEmail
     });
 
-    const role = faculty ? "teacher" : "student";
+    const role = faculty ? "faculty" : "student";
 
 
     let user = await User.findOne({ emailId: normalizedEmail });

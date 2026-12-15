@@ -20,7 +20,7 @@
 
         role:{
             type: String,
-            enum : ['student', 'teacher' , 'admin'],
+            enum : ['student', 'faculty' , 'admin'],
             default: 'student'
         },
 

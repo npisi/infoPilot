@@ -8,8 +8,39 @@ const Login = () => {
     const navigate = useNavigate()
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
+    const [loginError, setLoginError] = useState('')
+    const [loading, setLoading] = useState(false)
     const [googleUser, setGoogleUser] = useState(null)
     const [showProfileModal, setShowProfileModal] = useState(false)
+
+    const redirectByRole = (user) => {
+        if (user?.role === "faculty" || user?.role === "admin") {
+            navigate("/teacher/dashboard")
+        } else {
+            navigate("/student/dashboard")
+        }
+    }
+
+    const handleLogin = async (e) => {
+        e.preventDefault()
+        setLoginError('')
+        try {
+            setLoading(true)
+            const res = await axios.post(
+                `${import.meta.env.VITE_BASE_URL}/auth/login`,
+                { emailId: email, password },
+                { withCredentials: true }
+            )
+            if (res.data?.user) {
+                localStorage.setItem("user", JSON.stringify(res.data.user))
+                redirectByRole(res.data.user)
+            }
+        } catch (err) {
+            setLoginError(err.response?.data?.error || err.response?.data?.message || "Login failed")
+        } finally {
+            setLoading(false)
+        }
+    }
 
     const handleGoogleLogin = useGoogleLogin({
         onSuccess: async (response) => {
@@ -23,11 +54,12 @@ const Login = () => {
                 if (res.data?.needsProfileCompletion) {
                     setGoogleUser(res.data.user)
                     setShowProfileModal(true)
-                } else if (res.data?.user?.role === "teacher") {
-                        navigate("/teacher/dashboard")
-                    } else {
-                        navigate("/student/dashboard")
+                } else {
+                    if (res.data?.user) {
+                        localStorage.setItem("user", JSON.stringify(res.data.user))
                     }
+                    redirectByRole(res.data?.user)
+                }
             } catch (err) {
                 console.error("Login Failed", err.response?.data?.message || err.message)
             }
@@ -53,7 +85,13 @@ const Login = () => {
                     <p className="mt-2 text-sm text-slate-400">Sign in to your InfoPilot account</p>
                 </div>
 
-                <form className="space-y-5">
+                {loginError && (
+                    <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-400">
+                        {loginError}
+                    </div>
+                )}
+
+                <form onSubmit={handleLogin} className="space-y-5">
                     <div>
                         <label className="mb-1 block text-sm font-medium text-slate-300">Email Address</label>
                         <input
@@ -61,6 +99,7 @@ const Login = () => {
                             onChange={(e) => setEmail(e.target.value)}
                             type="email"
                             placeholder="you@college.edu"
+                            required
                             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2.5 text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />
                     </div>
@@ -72,12 +111,17 @@ const Login = () => {
                             onChange={(e) => setPassword(e.target.value)}
                             type="password"
                             placeholder="••••••••"
+                            required
                             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2.5 text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />
                     </div>
 
-                    <button className="w-full rounded-lg bg-blue-600 py-3 text-sm font-semibold text-white shadow-md shadow-blue-900/50 transition hover:bg-blue-500">
-                        Sign In
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full rounded-lg bg-blue-600 py-3 text-sm font-semibold text-white shadow-md shadow-blue-900/50 transition hover:bg-blue-500 disabled:opacity-60 cursor-pointer"
+                    >
+                        {loading ? "Signing In..." : "Sign In"}
                     </button>
                 </form>
                 <div className="my-6 flex items-center">
@@ -116,9 +160,12 @@ const Login = () => {
             <CompleteProfileModal
                 isOpen={showProfileModal}
                 user={googleUser}
-                onComplete={() => {
+                onComplete={(updatedUser) => {
                     setShowProfileModal(false)
-                    navigate("/")
+                    if (updatedUser) {
+                        localStorage.setItem("user", JSON.stringify(updatedUser))
+                    }
+                    redirectByRole(updatedUser)
                 }}
                 onClose={() => setShowProfileModal(false)}
             />

@@ -12,6 +12,8 @@ app.use(cookieParser())
 
 const authRoutes = require("./routes/authRoutes");
 const noticeRoutes = require('./routes/noticeRoutes')
+const personalDocRoutes = require("./routes/personalDocRoutes");
+const calendarRoutes = require("./routes/calendarRoutes");
 
 const port = 5000;
 
@@ -22,6 +24,8 @@ app.use(cors({
 
 app.use("/auth", authRoutes);
 app.use("/notices", noticeRoutes);
+app.use("/personal-docs", personalDocRoutes);
+app.use("/calendar", calendarRoutes);
 
 
 

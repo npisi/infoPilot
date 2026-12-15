@@ -7,6 +7,14 @@ const TeacherDashboard = () => {
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState("overview");
     const [notices, setNotices] = useState([]);
+    const [actionError, setActionError] = useState("");
+    const [currentUser] = useState(() => {
+        try {
+            return JSON.parse(localStorage.getItem("user") || "{}");
+        } catch {
+            return {};
+        }
+    });
 
     useEffect(() => {
         const fetchNotices = async () => {
@@ -24,6 +32,20 @@ const TeacherDashboard = () => {
         fetchNotices();
     }, []);
 
+    const handleDeleteNotice = async (id) => {
+        setActionError("");
+        try {
+            await axios.delete(`${import.meta.env.VITE_BASE_URL}/notices/${id}`, {
+                withCredentials: true,
+            });
+            setNotices((prev) => prev.filter((n) => n._id !== id));
+        } catch (err) {
+            setActionError(
+                err.response?.data?.message || "Failed to delete notice."
+            );
+        }
+    };
+
     const handleLogout = async () => {
         try {
             await axios.post(
@@ -34,6 +56,7 @@ const TeacherDashboard = () => {
         } catch {
             // redirect even if cookie already expired
         } finally {
+            localStorage.removeItem("user");
             navigate("/login");
         }
     };
@@ -92,8 +115,8 @@ const TeacherDashboard = () => {
                             key={item.id}
                             onClick={() => setActiveTab(item.id)}
                             className={`w-full rounded-lg px-4 py-2.5 text-left text-sm font-medium transition cursor-pointer ${activeTab === item.id
-                                    ? "bg-blue-600 text-white shadow-md shadow-blue-900/50"
-                                    : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                                ? "bg-blue-600 text-white shadow-md shadow-blue-900/50"
+                                : "text-slate-400 hover:bg-slate-800 hover:text-white"
                                 }`}
                         >
                             {item.label}
@@ -106,9 +129,12 @@ const TeacherDashboard = () => {
             <div className="flex flex-1 flex-col">
                 {/* Top Bar */}
                 <header className="flex h-16 items-center justify-between border-b border-slate-800 bg-slate-950/80 px-6 backdrop-blur-xl">
-                    <h1 className="text-lg font-bold text-white">Teacher Dashboard</h1>
+                    <h1 className="text-lg font-bold text-white">Faculty Dashboard</h1>
                     <div className="flex items-center gap-4">
-                        <span className="text-sm text-slate-400">Prof. John Doe</span>
+                        <span className="text-sm text-slate-400">
+                            {currentUser?.name || "Faculty"}
+                            {currentUser?.department ? ` • ${currentUser.department}` : ""}
+                        </span>
                         <button
                             type="button"
                             onClick={handleLogout}
@@ -155,6 +181,12 @@ const TeacherDashboard = () => {
                                         : "Recent Notices"}
                             </h2>
 
+                            {actionError && (
+                                <div className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs text-red-400">
+                                    {actionError}
+                                </div>
+                            )}
+
                             {visibleNotices.length === 0 ? (
                                 <p className="mt-2 text-sm text-slate-400">
                                     No notices found in this section yet.
@@ -174,12 +206,21 @@ const TeacherDashboard = () => {
                                                     {notice.category} • {notice.status}
                                                 </p>
                                             </div>
-                                            <Link
-                                                to={`/teacher/analyze/${notice._id}`}
-                                                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-blue-400 transition hover:border-blue-500 hover:text-white"
-                                            >
-                                                Review & Edit
-                                            </Link>
+                                            <div className="flex items-center gap-2">
+                                                <Link
+                                                    to={`/teacher/analyze/${notice._id}`}
+                                                    className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-blue-400 transition hover:border-blue-500 hover:text-white"
+                                                >
+                                                    Review & Edit
+                                                </Link>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDeleteNotice(notice._id)}
+                                                    className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-400 transition hover:bg-red-500/20 cursor-pointer"
+                                                >
+                                                    Delete
+                                                </button>
+                                            </div>
                                         </div>
                                     ))}
                                 </div>

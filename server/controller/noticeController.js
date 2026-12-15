@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const Notice = require("../model/noticeSchema");
-const { extractTextFromFile} = require('../utils/textExtractor')
-const { parseText } = require("../utils/infoParser");
+const { extractDocumentContent, extractTextFromFile } = require("../utils/textExtractor");
+const { parseAcademicText } = require("../utils/infoParser");
 
 const uploadNotice = async (req, res) => {
   try {
@@ -13,17 +13,60 @@ const uploadNotice = async (req, res) => {
       });
     }
 
-    const rawText = await extractTextFromFile(req.file.path, req.file.mimetype);
-    const structuredData = parseText(rawText);
+    const hasCloudVisionKey = Boolean(
+      process.env.OPENROUTER_API_KEY?.trim() || process.env.GEMINI_API_KEY?.trim()
+    );
+
+    let rawText = "";
+    let parsed;
+
+    if (req.file.mimetype.startsWith("image/") && hasCloudVisionKey) {
+      parsed = await parseAcademicText("", {
+        filePath: req.file.path,
+        mimeType: req.file.mimetype,
+      });
+
+      if (parsed.usedFallback === true) {
+        const fallbackText = await extractTextFromFile(req.file.path, req.file.mimetype);
+        rawText = fallbackText;
+        parsed.cleanedText = fallbackText;
+        if (parsed.extractedDetails && !parsed.extractedDetails.instructions) {
+          parsed.extractedDetails.instructions = fallbackText.trim().slice(0, 500);
+        }
+      }
+    } else {
+      const {
+        text,
+        confidence,
+        isScannedPdf,
+      } = await extractDocumentContent(req.file.path, req.file.mimetype);
+
+      rawText = text;
+
+      if (confidence !== null) {
+        console.log(`OCR Confidence (${req.file.originalname}): ${confidence.toFixed(2)}%`);
+      }
+      if (isScannedPdf) {
+        console.log(`Scanned PDF detected (${req.file.originalname}): no selectable text layer.`);
+      }
+
+      parsed = await parseAcademicText(rawText, {
+        filePath: req.file.path,
+        mimeType: req.file.mimetype,
+        confidence,
+        isScannedPdf,
+      });
+    }
 
     const newNotice = await Notice.create({
       title: req.body.title || req.file.originalname,
       originalFileName: req.file.originalname,
       filePath: req.file.path,
       uploadedBy: req.user._id,
-      extractedText : rawText.trim(),
+      extractedText: (parsed.cleanedText || rawText).trim(),
       category: req.body.category || "General",
-      extractedDetails: structuredData,
+      department: req.body.department || req.user.department || "",
+      extractedDetails: parsed.extractedDetails,
       status: req.body.status || "pending review",
 
     });
@@ -65,6 +108,23 @@ const getNotice = async (req, res) => {
       });
     }
 
+    if (req.user.role === "student") {
+      if (notice.status !== "published") {
+        return res.status(403).json({
+          success: false,
+          message: "Access denied: this notice is not published yet.",
+        });
+      }
+
+      const noticeDept = notice.department || notice.uploadedBy?.department || "";
+      if (req.user.department && noticeDept !== req.user.department) {
+        return res.status(403).json({
+          success: false,
+          message: "Access denied: this notice belongs to another department.",
+        });
+      }
+    }
+
     return res.status(200).json({
       success: true,
       notice,
@@ -80,9 +140,27 @@ const getNotice = async (req, res) => {
 
 const getAllNotices = async (req, res) => {
   try {
-    const notices = await Notice.find()
+    const filter = {};
+
+    if (req.user.role === "student") {
+      filter.status = "published";
+    }
+    if (req.query.category && req.query.category !== "All") {
+      filter.category = req.query.category;
+    }
+    if (req.query.type && req.query.type !== "all") {
+      filter["extractedDetails.documentType"] = req.query.type;
+    }
+
+    let notices = await Notice.find(filter)
       .sort({ createdAt: -1 })
       .populate("uploadedBy", "fullName emailId department");
+
+    if (req.user.role === "student" && req.user.department) {
+      notices = notices.filter(
+        (n) => (n.department || n.uploadedBy?.department || "") === req.user.department
+      );
+    }
 
     return res.status(200).json({
       success: true,
@@ -143,4 +221,45 @@ const updateNotice = async (req, res) => {
   }
 };
 
-module.exports = { uploadNotice, getNotice, getAllNotices, updateNotice };
+const deleteNotice = async (req, res) => {
+  try {
+    const noticeId = req.params.id;
+    const userRole = req.user.role;
+
+    if (userRole !== "admin" && userRole !== "faculty") {
+      return res.status(403).json({
+        success: false,
+        message: "Unauthorized: Only faculty or admins can delete notices.",
+      });
+    }
+  
+  if (!mongoose.Types.ObjectId.isValid(noticeId)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid notice ID.",
+    });
+  }
+
+  const deletedNotice = await Notice.findByIdAndDelete(noticeId);
+
+  if (!deletedNotice) {
+    return res.status(404).json({
+      success: false,
+      message: "Notice not found.",
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    message: "Notice deleted successfully.",
+  });
+} catch (error) {
+  console.error("Delete Notice Error:", error.message);
+  return res.status(500).json({
+    success: false,
+    message: error.message || "Server error while deleting notice.",
+  });
+}
+};
+
+module.exports = { uploadNotice, getNotice, getAllNotices, updateNotice, deleteNotice };
